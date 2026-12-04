@@ -155,7 +155,6 @@ export const fetchAndValidateLocationNews = async (
     locationData?: { name?: string; waypoint?: { country?: string; region?: string; state?: string; canonicalName?: string; name?: string } }
 ): Promise<NewsItem[]> => {
     const settings = getUserSettings();
-    const nytKey = getNytKey(settings);
     const newsApiKey = getNewsApiKey(settings);
     const newsDataKey = getNewsDataKey(settings);
     const geminiKey = getEffectiveGeminiKey(settings);
@@ -167,7 +166,6 @@ export const fetchAndValidateLocationNews = async (
     }
 
     const apiKeyPresent = !!(
-        (settings.newsProvider === 'nyt' && nytKey) ||
         (settings.newsProvider === 'newsapi' && newsApiKey) ||
         (settings.newsProvider === 'newsdata' && newsDataKey) ||
         (settings.newsProvider === 'gemini' && hasGeminiKey)

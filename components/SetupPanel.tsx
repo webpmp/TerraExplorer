@@ -338,7 +338,7 @@ export const SetupPanel: React.FC<SetupPanelProps> = ({
                   </span>
                 </div>
                 <p className="text-[11px] opacity-75 mt-0.5 leading-snug">
-                  Choose one of New York Times, NewsAPI.org, or NewsData.io.
+                  Choose one of NewsAPI.org or NewsData.io.
                 </p>
               </div>
               <div className="shrink-0">
@@ -348,7 +348,7 @@ export const SetupPanel: React.FC<SetupPanelProps> = ({
 
             <div className="flex items-center justify-between pt-1 text-xs">
               <a
-                href="https://developer.nytimes.com/get-started"
+                href="https://newsapi.org/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 text-[11px] underline opacity-80 hover:opacity-100"

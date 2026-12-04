@@ -10,9 +10,8 @@ describe('SettingsPanel - Top-Level Tab Reorganization', () => {
     aiProvider: 'lmstudio',
     lmStudioUrl: 'http://localhost:1234/v1',
     lmStudioModel: 'llama-3-8b-instruct',
-    newsProvider: 'nyt',
+    newsProvider: 'newsapi',
     newsApiKey: 'test-news-key',
-    nytApiKey: 'test-nyt-key',
     newsDataApiKey: 'test-newsdata-key',
     showNews: true,
     documentaryMode: true,
@@ -84,7 +83,7 @@ describe('SettingsPanel - Top-Level Tab Reorganization', () => {
     // 3. NEWS PROVIDER section
     expect(html).toContain('NEWS PROVIDER');
     expect(html).toContain('SHOW NEWS');
-    expect(html).toContain('The New York Times');
+    expect(html).toContain('NewsAPI.org');
     expect(html).toContain('API KEY SETUP');
   });
 
@@ -332,11 +331,6 @@ describe('SettingsPanel - Top-Level Tab Reorganization', () => {
     expect(html).toContain('News API Sources');
 
     // Sources & Links
-    expect(html).toContain('New York Times');
-    expect(html).toContain('href="https://developer.nytimes.com/get-started"');
-    expect(html).toContain('target="_blank"');
-    expect(html).toContain('Obtain an API key from the New York Times Developer Portal.');
-
     expect(html).toContain('News API');
     expect(html).toContain('href="https://newsapi.org/"');
     expect(html).toContain('Obtain an API key from News API.');
@@ -350,7 +344,6 @@ describe('SettingsPanel - Top-Level Tab Reorganization', () => {
     expect(html).toContain('Add your keys to the project&#x27;s .env.local file:');
     expect(html).toContain('GEMINI_API_KEY=your_gemini_api_key');
     expect(html).toContain('VITE_CARTO_API_KEY=your_carto_api_key');
-    expect(html).toContain('VITE_NYT_API_KEY=your_nytimes_api_key');
     expect(html).toContain('VITE_NEWS_API_KEY=your_newsapi_org_key');
     expect(html).toContain('VITE_NEWS_DATA_API_KEY=your_newsdata_io_key');
   });
@@ -365,7 +358,6 @@ describe('SettingsPanel - Top-Level Tab Reorganization', () => {
     );
 
     // Dropdown contains all four providers with exact option labels
-    expect(html).toContain('The New York Times');
     expect(html).toContain('NewsAPI.org');
     expect(html).toContain('NewsData.io');
     expect(html).toContain('Gemini (Default AI Search)');
@@ -376,7 +368,7 @@ describe('SettingsPanel - Top-Level Tab Reorganization', () => {
     expect(html).not.toContain('Testing...');
 
     // API key inputs are never rendered
-    expect(html).not.toContain('NYT API Key');
+    expect(html).not.toContain('NewsAPI Key');
     expect(html).not.toContain('NewsAPI.org Key');
     expect(html).not.toContain('NewsData.io Key');
     expect(html).not.toContain('type="password"');
@@ -389,14 +381,12 @@ describe('SettingsPanel - Top-Level Tab Reorganization', () => {
       status: 200,
       statusText: 'OK',
       json: async () => ({
-        response: {
-          docs: [{ headline: { main: 'Article 1' } }, { headline: { main: 'Article 2' } }]
-        }
+        articles: [{ title: 'Article 1' }, { title: 'Article 2' }]
       })
     } as any);
 
-    const secretKey = 'super-secret-nyt-key-999';
-    const result = await testNewsConnectionService('nyt', { nytApiKey: secretKey });
+    const secretKey = 'super-secret-newsapi-key-999';
+    const result = await testNewsConnectionService('newsapi', { newsApiKey: secretKey });
 
     expect(result.outcome).toBe('SUCCESS');
     expect(result.status).toBe(200);
@@ -407,7 +397,7 @@ describe('SettingsPanel - Top-Level Tab Reorganization', () => {
     expect(logs.some(l => l.includes('[NEWS TEST CONNECTION]') && l.includes('Action=START') && l.includes('APIKeyConfigured=true') && l.includes('APIKeySource=environment'))).toBe(true);
 
     // REQUEST log with Endpoint
-    expect(logs.some(l => l.includes('[NEWS TEST CONNECTION]') && l.includes('Action=REQUEST') && l.includes('api.nytimes.com'))).toBe(true);
+    expect(logs.some(l => l.includes('[NEWS TEST CONNECTION]') && l.includes('Action=REQUEST') && l.includes('newsapi.org'))).toBe(true);
 
     // SUCCESS log with Status 200, ResponseReceived, and ArticlesReturned count
     expect(logs.some(l => l.includes('[NEWS TEST CONNECTION]') && l.includes('Action=SUCCESS') && l.includes('Status=200') && l.includes('ResponseReceived=true') && l.includes('ArticlesReturned=2'))).toBe(true);
@@ -484,7 +474,7 @@ describe('SettingsPanel - Top-Level Tab Reorganization', () => {
     consoleSpy.mockRestore();
   });
 
-  test('15. NewsAPI, NYT, and NewsData all read from environment variables when settings keys are empty and report usable article counts', async () => {
+  test('15. NewsAPI and NewsData read from environment variables when settings keys are empty and report usable article counts', async () => {
     const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
     const fetchSpy = vi.spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce({
@@ -497,18 +487,11 @@ describe('SettingsPanel - Top-Level Tab Reorganization', () => {
         ok: true,
         status: 200,
         statusText: 'OK',
-        json: async () => ({ response: { docs: [{ headline: { main: 'NYT Article 1' } }] } })
-      } as any)
-      .mockResolvedValueOnce({
-        ok: true,
-        status: 200,
-        statusText: 'OK',
         json: async () => ({ status: 'success', results: [{ title: 'NewsData Article 1' }, { title: 'NewsData Article 2' }] })
       } as any);
 
     // Simulate empty settings passed from App.tsx after reload
     const emptySettingsKeys = {
-      nytApiKey: '',
       newsApiKey: '',
       newsDataApiKey: ''
     };
@@ -517,10 +500,6 @@ describe('SettingsPanel - Top-Level Tab Reorganization', () => {
     const newsApiResult = await testNewsConnectionService('newsapi', emptySettingsKeys);
     expect(newsApiResult.outcome).toBe('SUCCESS');
 
-    // Test NYT with empty settings key
-    const nytResult = await testNewsConnectionService('nyt', emptySettingsKeys);
-    expect(nytResult.outcome).toBe('SUCCESS');
-
     // Test NewsData with empty settings key
     const newsDataResult = await testNewsConnectionService('newsdata', emptySettingsKeys);
     expect(newsDataResult.outcome).toBe('SUCCESS');
@@ -528,12 +507,10 @@ describe('SettingsPanel - Top-Level Tab Reorganization', () => {
     const logs = consoleSpy.mock.calls.map(c => c[0]);
     // Check START logs
     expect(logs.some(l => l.includes('Provider=NewsAPI') && l.includes('Action=START') && l.includes('APIKeyConfigured=true') && l.includes('APIKeySource=environment'))).toBe(true);
-    expect(logs.some(l => l.includes('Provider=New York Times') && l.includes('Action=START') && l.includes('APIKeyConfigured=true') && l.includes('APIKeySource=environment'))).toBe(true);
     expect(logs.some(l => l.includes('Provider=NewsData') && l.includes('Action=START') && l.includes('APIKeyConfigured=true') && l.includes('APIKeySource=environment'))).toBe(true);
 
     // Check SUCCESS logs with ArticlesReturned
     expect(logs.some(l => l.includes('Provider=NewsAPI') && l.includes('Action=SUCCESS') && l.includes('ArticlesReturned=3'))).toBe(true);
-    expect(logs.some(l => l.includes('Provider=New York Times') && l.includes('Action=SUCCESS') && l.includes('ArticlesReturned=1'))).toBe(true);
     expect(logs.some(l => l.includes('Provider=NewsData') && l.includes('Action=SUCCESS') && l.includes('ArticlesReturned=2'))).toBe(true);
 
     consoleSpy.mockRestore();
@@ -825,7 +802,7 @@ describe('SettingsPanel - Top-Level Tab Reorganization', () => {
       const html = renderToStaticMarkup(
         <SettingsPanel
           {...baseProps}
-          settings={{ ...baseSettings, aiProvider: 'lmstudio', newsProvider: 'nyt' }}
+          settings={{ ...baseSettings, aiProvider: 'lmstudio', newsProvider: 'newsapi' }}
           initialTab="providers"
         />
       );

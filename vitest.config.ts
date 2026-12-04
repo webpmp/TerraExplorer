@@ -18,8 +18,7 @@ export default defineConfig((env) => {
         VITE_CARTO_API_KEY: 'test-carto-key',
         VITE_GEMINI_API_KEY: 'test-gemini-key',
         VITE_NEWS_API_KEY: 'test-news-key',
-        VITE_NEWS_DATA_API_KEY: 'test-news-data-key',
-        VITE_NYT_API_KEY: 'test-nyt-key'
+        VITE_NEWS_DATA_API_KEY: 'test-news-data-key'
       }
     }
   });

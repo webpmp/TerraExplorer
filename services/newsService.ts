@@ -1,12 +1,10 @@
 import { NewsItem } from '../types';
 import { getUserSettings } from './geminiService';
 import {
-  getNytKey,
   getNewsApiKey,
   getNewsDataKey
 } from './keyResolutionService';
 
-import { fetchNYTNews } from './providers/nytNewsProvider';
 import { fetchNewsApiNews } from './providers/newsApiProvider';
 import { fetchNewsDataNews } from './providers/newsDataProvider';
 import { fetchGeminiGroundedNews } from './providers/geminiNewsProvider';
@@ -54,10 +52,6 @@ export const fetchLiveNews = async (locationName: string): Promise<NewsItem[]> =
     case 'gemini':
       providerPromise = fetchGeminiGroundedNews(locationName);
       timeoutMs = GEMINI_NEWS_TIMEOUT_MS;
-      break;
-    case 'nyt':
-      providerPromise = fetchNYTNews(locationName, getNytKey(settings) || '');
-      timeoutMs = DEFAULT_NEWS_TIMEOUT_MS;
       break;
     case 'newsapi':
       providerPromise = fetchNewsApiNews(locationName, getNewsApiKey(settings) || '');

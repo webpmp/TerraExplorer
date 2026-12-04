@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { fetchLiveNews } from '../newsService';
 import { fetchAndValidateLocationNews } from '../locationService';
 import * as geminiProvider from '../providers/geminiNewsProvider';
-import * as nytProvider from '../providers/nytNewsProvider';
 import * as newsApiProvider from '../providers/newsApiProvider';
 import * as newsDataProvider from '../providers/newsDataProvider';
 import * as geminiService from '../geminiService';
@@ -62,12 +61,11 @@ describe('Gemini News Integration & News Service Suite', () => {
     expect(results).toEqual(mockGroundedNews);
   });
 
-  it('2. Gemini does not require NYT, NewsAPI, or NewsData API keys to fetch and validate news', async () => {
+  it('2. Gemini does not require NewsAPI or NewsData API keys to fetch and validate news', async () => {
     storageMap.set(
       'terraExplorerSettings',
       JSON.stringify({
         newsProvider: 'gemini',
-        nytApiKey: '',
         newsApiKey: '',
         newsDataApiKey: '',
         showNews: true
@@ -114,33 +112,6 @@ describe('Gemini News Integration & News Service Suite', () => {
       process.env.API_KEY = originalKey;
       process.env.GEMINI_API_KEY = originalGeminiKey;
     }
-  });
-
-  it('4. NYT provider is invoked when newsProvider === "nyt"', async () => {
-    storageMap.set(
-      'terraExplorerSettings',
-      JSON.stringify({
-        newsProvider: 'nyt',
-        nytApiKey: 'test-nyt-key',
-        showNews: true
-      })
-    );
-
-    const mockNYTNews = [
-      {
-        title: 'London Infrastructure Project Expands',
-        summary: 'New transit connections completed across central London.',
-        source: 'The New York Times',
-        url: 'https://nytimes.com/2026/london-transit'
-      }
-    ];
-
-    const nytSpy = vi.spyOn(nytProvider, 'fetchNYTNews').mockResolvedValue(mockNYTNews);
-
-    const results = await fetchLiveNews('London');
-
-    expect(nytSpy).toHaveBeenCalledWith('London', 'test-nyt-key');
-    expect(results).toEqual(mockNYTNews);
   });
 
   it('5. NewsAPI provider is invoked when newsProvider === "newsapi"', async () => {
@@ -203,11 +174,7 @@ describe('Gemini News Integration & News Service Suite', () => {
     expect(defaults.newsProvider).toBe('gemini');
   });
 
-  it('8. Existing saved preferences (nyt, newsapi, newsdata, gemini) are preserved', () => {
-    // NYT
-    storageMap.set('terraExplorerSettings', JSON.stringify({ newsProvider: 'nyt' }));
-    expect(geminiService.getUserSettings().newsProvider).toBe('nyt');
-
+  it('8. Existing saved preferences (newsapi, newsdata, gemini) are preserved', () => {
     // NewsAPI
     storageMap.set('terraExplorerSettings', JSON.stringify({ newsProvider: 'newsapi' }));
     expect(geminiService.getUserSettings().newsProvider).toBe('newsapi');

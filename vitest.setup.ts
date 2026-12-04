@@ -7,7 +7,6 @@ beforeEach(() => {
   vi.stubEnv('VITE_GEMINI_API_KEY', 'test-gemini-key');
   vi.stubEnv('VITE_NEWS_API_KEY', 'test-news-key');
   vi.stubEnv('VITE_NEWS_DATA_API_KEY', 'test-news-data-key');
-  vi.stubEnv('VITE_NYT_API_KEY', 'test-nyt-key');
 });
 
 afterEach(() => {

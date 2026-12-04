@@ -151,22 +151,20 @@ export const testMapConnectionService = async (
 
 export const testNewsConnectionService = async (
   provider: NewsProvider,
-  apiKeys?: { nytApiKey?: string; newsApiKey?: string; newsDataApiKey?: string },
+  apiKeys?: { newsApiKey?: string; newsDataApiKey?: string },
   envGetter?: () => Record<string, string | undefined>
 ): Promise<NewsConnectionTestResult> => {
   const providerNames: Record<string, string> = {
-    nyt: 'New York Times',
     newsapi: 'NewsAPI',
     newsdata: 'NewsData',
     gemini: 'Gemini'
   };
   const providerLabel = providerNames[provider] || provider;
 
-  const nytKey = getNytKey(apiKeys, envGetter) || '';
   const newsApiKey = getNewsApiKey(apiKeys, envGetter) || '';
   const newsDataKey = getNewsDataKey(apiKeys, envGetter) || '';
 
-  const activeKey = provider === 'nyt' ? nytKey : (provider === 'newsapi' ? newsApiKey : (provider === 'newsdata' ? newsDataKey : ''));
+  const activeKey = provider === 'newsapi' ? newsApiKey : (provider === 'newsdata' ? newsDataKey : '');
   const isKeyConfigured = Boolean(activeKey && activeKey.trim());
 
   console.log(`[NEWS TEST CONNECTION]\nProvider=${providerLabel}\nAction=START\nAPIKeyConfigured=${isKeyConfigured}\nAPIKeySource=environment`);
@@ -183,17 +181,7 @@ export const testNewsConnectionService = async (
     };
   }
 
-  if (provider === 'nyt') {
-    if (!nytKey) {
-      console.log(`[NEWS TEST CONNECTION]\nProvider=${providerLabel}\nAction=FAILED\nError=API key not configured for ${providerLabel}`);
-      console.log(`[NEWS TEST CONNECTION]\nProvider=${providerLabel}\nAction=COMPLETE\nResult=FAILED`);
-      return {
-        outcome: 'FAILED',
-        message: 'NYT API Key is missing.'
-      };
-    }
-    url = `https://api.nytimes.com/svc/search/v2/articlesearch.json?q=${encodeURIComponent(query)}&api-key=${encodeURIComponent(nytKey)}`;
-  } else if (provider === 'newsapi') {
+  if (provider === 'newsapi') {
     if (!newsApiKey) {
       console.log(`[NEWS TEST CONNECTION]\nProvider=${providerLabel}\nAction=FAILED\nError=API key not configured for ${providerLabel}`);
       console.log(`[NEWS TEST CONNECTION]\nProvider=${providerLabel}\nAction=COMPLETE\nResult=FAILED`);
@@ -242,9 +230,6 @@ export const testNewsConnectionService = async (
         } else if (Array.isArray(data.results)) {
           // NewsData
           usableArticlesCount = data.results.length;
-        } else if (Array.isArray(data.response?.docs)) {
-          // NYT
-          usableArticlesCount = data.response.docs.length;
         }
       } catch {
         // Ignore JSON parse errors
@@ -1039,24 +1024,6 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
                 <div className="space-y-2 text-xs">
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="font-semibold">New York Times</span>
-                      <a
-                        href="https://developer.nytimes.com/get-started"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`inline-flex items-center gap-1 hover:underline ${isParchment ? 'text-[#3e2723]' : skin === 'modern' ? 'text-cyan-400' : isRetro ? 'text-current' : 'text-cyan-400'}`}
-                      >
-                        <span>developer.nytimes.com</span>
-                        <ExternalLink size={11} />
-                      </a>
-                    </div>
-                    <p className={`mt-0.5 ${isParchment ? 'text-[#3e2723]/70' : 'opacity-70'} ${isRetro ? 'uppercase' : ''}`}>
-                      Obtain an API key from the New York Times Developer Portal.
-                    </p>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between">
                       <span className="font-semibold">News API</span>
                       <a
                         href="https://newsapi.org/"
@@ -1382,7 +1349,6 @@ const SettingsPanel: React.FC<SettingsPanelProps> = ({
                     onChange={handleNewsProviderChange}
                     className={inputClasses}
                   >
-                    <option value="nyt">The New York Times</option>
                     <option value="newsapi">NewsAPI.org</option>
                     <option value="newsdata">NewsData.io</option>
                     <option value="gemini">Gemini (Default AI Search)</option>

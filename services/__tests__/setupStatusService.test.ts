@@ -285,7 +285,6 @@ describe('Setup Status Model & First-Run Experience Tests', () => {
 
     // Stub import.meta.env for all 5 keys
     vi.stubEnv('VITE_CARTO_API_KEY', 'stub-carto-key');
-    vi.stubEnv('VITE_NYT_API_KEY', 'stub-nyt-key');
     vi.stubEnv('VITE_NEWS_API_KEY', 'stub-newsapi-key');
     vi.stubEnv('VITE_NEWS_DATA_API_KEY', 'stub-newsdata-key');
     vi.stubEnv('GEMINI_API_KEY', 'stub-gemini-key');
@@ -293,14 +292,12 @@ describe('Setup Status Model & First-Run Experience Tests', () => {
     // A) Shared resolver returns each of the five keys with empty saved settings
     expect(resolveApiKey('GEMINI_API_KEY', emptySettings)).toBe('stub-gemini-key');
     expect(resolveApiKey('VITE_CARTO_API_KEY', emptySettings)).toBe('stub-carto-key');
-    expect(resolveApiKey('VITE_NYT_API_KEY', emptySettings)).toBe('stub-nyt-key');
     expect(resolveApiKey('VITE_NEWS_API_KEY', emptySettings)).toBe('stub-newsapi-key');
     expect(resolveApiKey('VITE_NEWS_DATA_API_KEY', emptySettings)).toBe('stub-newsdata-key');
 
     // B) Empty-string saved key does NOT shadow the env key
     expect(resolveApiKey('GEMINI_API_KEY', emptyStringSavedSettings)).toBe('stub-gemini-key');
     expect(resolveApiKey('VITE_CARTO_API_KEY', emptyStringSavedSettings)).toBe('stub-carto-key');
-    expect(resolveApiKey('VITE_NYT_API_KEY', emptyStringSavedSettings)).toBe('stub-nyt-key');
     expect(resolveApiKey('VITE_NEWS_API_KEY', emptyStringSavedSettings)).toBe('stub-newsapi-key');
     expect(resolveApiKey('VITE_NEWS_DATA_API_KEY', emptyStringSavedSettings)).toBe('stub-newsdata-key');
 
@@ -319,11 +316,6 @@ describe('Setup Status Model & First-Run Experience Tests', () => {
     const statusNoNews = evaluateSyncSetupStatus(emptySettings);
     expect(statusNoNews.news.status).toBe('missing');
 
-    // With NYT only
-    vi.stubEnv('VITE_NYT_API_KEY', 'nyt-only');
-    expect(evaluateSyncSetupStatus(emptySettings).news.status).toBe('ready');
-    vi.stubEnv('VITE_NYT_API_KEY', '');
-
     // With NewsAPI only
     vi.stubEnv('VITE_NEWS_API_KEY', 'newsapi-only');
     expect(evaluateSyncSetupStatus(emptySettings).news.status).toBe('ready');
@@ -336,7 +328,7 @@ describe('Setup Status Model & First-Run Experience Tests', () => {
     // E) The modal and the Settings test helper agree for each service
     // Restore all keys in env
     vi.stubEnv('VITE_CARTO_API_KEY', 'stub-carto-key');
-    vi.stubEnv('VITE_NYT_API_KEY', 'stub-nyt-key');
+    vi.stubEnv('VITE_NEWS_API_KEY', 'stub-newsapi-key');
 
     // Setup modal status:
     const finalModalStatus = evaluateSyncSetupStatus(emptySettings);
@@ -349,11 +341,11 @@ describe('Setup Status Model & First-Run Experience Tests', () => {
       if (urlStr.includes('cartocdn.com')) {
         return { ok: true, status: 200 } as any;
       }
-      if (urlStr.includes('api.nytimes.com')) {
+      if (urlStr.includes('newsapi.org')) {
         return {
           ok: true,
           status: 200,
-          json: async () => ({ response: { docs: [{ headline: { main: 'Test' } }] } })
+          json: async () => ({ articles: [{ title: 'Test' }] })
         } as any;
       }
       return { ok: true, status: 200, json: async () => ({}) } as any;
@@ -362,7 +354,7 @@ describe('Setup Status Model & First-Run Experience Tests', () => {
     const mapTestResult = await testMapConnectionService('carto', 'modern');
     expect(mapTestResult.outcome).toBe('SUCCESS');
 
-    const newsTestResult = await testNewsConnectionService('nyt', emptySettings);
+    const newsTestResult = await testNewsConnectionService('newsapi', emptySettings);
     expect(newsTestResult.outcome).toBe('SUCCESS');
 
     fetchSpy.mockRestore();

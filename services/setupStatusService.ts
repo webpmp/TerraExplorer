@@ -65,14 +65,6 @@ export const ENV_VARIABLES_SPEC: EnvVariableSpec[] = [
     exampleValue: 'your_carto_api_key'
   },
   {
-    name: 'VITE_NYT_API_KEY',
-    required: false,
-    provider: 'news',
-    powers: 'Contextual local news from New York Times.',
-    notes: 'Get a key at https://developer.nytimes.com/get-started',
-    exampleValue: 'your_nytimes_api_key'
-  },
-  {
     name: 'VITE_NEWS_API_KEY',
     required: false,
     provider: 'news',

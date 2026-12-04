@@ -319,7 +319,7 @@ export interface ResolverResult {
 }
 
 export type AIProvider = 'gemini' | 'lmstudio';
-export type NewsProvider = 'gemini' | 'newsapi' | 'newsdata' | 'nyt';
+export type NewsProvider = 'gemini' | 'newsapi' | 'newsdata';
 export type DocumentaryDuration = number | 'short' | 'cinematic' | 'long';
 export type NarrationProviderType = 'system' | 'kokoro' | 'orpheus';
 

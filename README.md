@@ -122,7 +122,7 @@ See the [Orpheus TTS setup guide](local-services/orpheus-tts/README.md) for inst
 | **AI (fallback)** | Required, one of two | Gemini API key | `GEMINI_API_KEY` |
 | **AI Model** | Required when using Gemini | Gemini model selection | `VITE_AI_MODEL` |
 | **Maps** | Required | Carto key | `VITE_CARTO_API_KEY` |
-| **News** | Optional | NYT / NewsAPI / NewsData | `VITE_NYT_API_KEY`, `VITE_NEWS_API_KEY`, `VITE_NEWS_DATA_API_KEY` |
+| **News** | Optional | NewsAPI / NewsData | `VITE_NEWS_API_KEY`, `VITE_NEWS_DATA_API_KEY` |
 
 > **Docker / Remote Access Note**: When running TerraExplorer inside a Docker container, `localhost` resolves to the container itself. In Settings (or in configuration), use `http://host.docker.internal:1234/v1` to reach LM Studio running on the host machine. If Vite proxy is utilized, ensure the proxy target aligns with the host networking address.
 
@@ -139,7 +139,6 @@ VITE_AI_MODEL=gemini-3-flash-preview
 VITE_CARTO_API_KEY=your_carto_api_key
 
 # 3. News (OPTIONAL)
-VITE_NYT_API_KEY=your_nytimes_api_key
 VITE_NEWS_API_KEY=your_newsapi_org_key
 VITE_NEWS_DATA_API_KEY=your_newsdata_io_key
 ```
